@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema de Control Horario - Gestión de presencia laboral conforme al RD 8/2019">
+  <title>TimeFlux - Control Horario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="screen active">
+      <div class="auth-container">
+        <div class="auth-brand">
+          <div class="brand-icon">⚡</div>
+          <h1 class="brand-name">TimeFlux</h1>
+          <p class="brand-tagline">Control Horario Inteligente</p>
+        </div>
+        <div class="auth-card glass-card">
+          <div class="auth-tabs">
+            <button class="auth-tab active" data-tab="login" id="tab-login">Iniciar Sesión</button>
+            <button class="auth-tab" data-tab="register" id="tab-register">Registrarse</button>
+          </div>
+          <form id="login-form" class="auth-form">
+            <div class="form-group">
+              <label for="login-email">Email</label>
+              <input type="email" id="login-email" placeholder="tu@empresa.com" required>
+            </div>
+            <div class="form-group">
+              <label for="login-password">Contraseña</label>
+              <input type="password" id="login-password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" id="btn-login">Entrar</button>
+          </form>
+          <form id="register-form" class="auth-form hidden">
+            <div class="form-group">
+              <label for="register-name">Nombre completo</label>
+              <input type="text" id="register-name" placeholder="Ana García" required>
+            </div>
+            <div class="form-group">
+              <label for="register-email">Email</label>
+              <input type="email" id="register-email" placeholder="tu@empresa.com" required>
+            </div>
+            <div class="form-group">
+              <label for="register-password">Contraseña</label>
+              <input type="password" id="register-password" placeholder="Mínimo 6 caracteres" required minlength="6">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" id="btn-register">Crear Cuenta</button>
+          </form>
+          <div id="auth-error" class="auth-error hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main App Shell -->
+    <div id="app-shell" class="screen">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon-sm">⚡</div>
+          <span class="brand-text">TimeFlux</span>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="#" class="nav-item" data-page="history" id="nav-history">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <span>Historial</span>
+          </a>
+          <a href="#" class="nav-item" data-page="reports" id="nav-reports">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+            <span>Reportes</span>
+          </a>
+          <a href="#" class="nav-item" data-page="corrections" id="nav-corrections">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span>Correcciones</span>
+            <span class="nav-badge hidden" id="corrections-badge">0</span>
+          </a>
+          <a href="#" class="nav-item admin-only hidden" data-page="admin" id="nav-admin">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            <span>Administración</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="user-pill" id="user-pill">
+            <div class="user-avatar" id="user-avatar">AG</div>
+            <div class="user-info">
+              <span class="user-name" id="user-name">Usuario</span>
+              <span class="user-role" id="user-role">Empleado</span>
+            </div>
+          </div>
+          <button class="btn-icon" id="btn-logout" title="Cerrar sesión">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Mobile Header -->
+      <header class="mobile-header">
+        <button class="btn-icon" id="btn-menu-toggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand-icon-sm">⚡</div>
+        <span class="brand-text">TimeFlux</span>
+      </header>
+
+      <!-- Main Content -->
+      <main id="main-content" class="main-content">
+        <!-- Dashboard Page -->
+        <section id="page-dashboard" class="page active">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Panel de Control</h1>
+              <p class="page-subtitle">Gestiona tu jornada laboral</p>
+            </div>
+            <div class="header-date">
+              <span id="current-date"></span>
+              <div class="date-pill">Hoy</div>
+            </div>
+          </div>
+
+          <!-- Clock Widget -->
+          <div class="clock-section">
+            <div class="clock-card glass-card">
+              <div class="clock-display">
+                <div class="clock-time" id="clock-time">00:00:00</div>
+                <div class="clock-label" id="clock-label">Sin fichar</div>
+                <div class="clock-status-indicator" id="clock-status-dot"></div>
+              </div>
+              <div class="clock-actions">
+                <button class="btn btn-clock btn-clock-in" id="btn-clock-in">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                  Entrada
+                </button>
+                <button class="btn btn-clock btn-pause" id="btn-pause" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                  Pausa
+                </button>
+                <button class="btn btn-clock btn-clock-out" id="btn-clock-out" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                  Salida
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="stats-grid">
+            <div class="stat-card glass-card">
+              <div class="stat-header">
+                <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                <span>Horas Hoy</span>
+              </div>
+              <div class="stat-value" id="stat-hours-today">0h 0m</div>
+              <div class="stat-detail">Tiempo activo (sin pausas)</div>
+            </div>
+            <div class="stat-card glass-card">
+              <div class="stat-header">
+                <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                <span>Esta Semana</span>
+              </div>
+              <div class="stat-value" id="stat-hours-week">0h 0m</div>
+              <div class="stat-sub"><span class="badge badge-neutral" id="stat-week-target">Meta: 40h</span></div>
+            </div>
+            <div class="stat-card glass-card">
+              <div class="stat-header">
+                <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+                <span>Horas Extra</span>
+              </div>
+              <div class="stat-value" id="stat-overtime">0h 0m</div>
+              <div class="stat-sub"><span class="badge badge-accent" id="stat-overtime-pct">+0%</span></div>
+            </div>
+            <div class="stat-card glass-card">
+              <div class="stat-header">
+                <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span>Pausas Hoy</span>
+              </div>
+              <div class="stat-value" id="stat-pauses-today">0</div>
+              <div class="stat-detail" id="stat-pause-duration">0 min en pausas</div>
+            </div>
+          </div>
+
+          <!-- Today Timeline -->
+          <div class="timeline-section">
+            <div class="section-card dark-card">
+              <div class="section-header">
+                <h2>Línea de Tiempo - Hoy</h2>
+                <div class="date-pill-dark" id="timeline-date">Hoy</div>
+              </div>
+              <div class="timeline" id="timeline-container">
+                <div class="timeline-empty">
+                  <p>No hay registros para hoy</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Chart -->
+          <div class="chart-section">
+            <div class="section-card glass-card">
+              <div class="section-header">
+                <h2>Resumen Semanal</h2>
+                <select class="select-pill" id="chart-period">
+                  <option value="week">Esta Semana</option>
+                  <option value="month">Este Mes</option>
+                </select>
+              </div>
+              <div class="chart-container">
+                <canvas id="weekly-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- History Page -->
+        <section id="page-history" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Historial</h1>
+              <p class="page-subtitle">Registro de fichajes</p>
+            </div>
+            <div class="header-actions">
+              <input type="month" class="input-pill" id="history-month">
+            </div>
+          </div>
+          <div class="history-table-container glass-card">
+            <table class="data-table" id="history-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Entrada</th>
+                  <th>Salida</th>
+                  <th>Pausas</th>
+                  <th>Tiempo Activo</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+            <div class="table-empty hidden" id="history-empty">
+              <p>No hay registros para este período</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reports Page -->
+        <section id="page-reports" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Reportes</h1>
+              <p class="page-subtitle">Análisis de horas trabajadas</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-outline" id="btn-export-csv">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Exportar CSV
+              </button>
+              <button class="btn btn-primary" id="btn-export-pdf">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Exportar PDF
+              </button>
+            </div>
+          </div>
+          <div class="reports-grid">
+            <div class="section-card glass-card">
+              <div class="section-header">
+                <h2>Horas Mensuales</h2>
+                <select class="select-pill" id="report-month-select">
+                  <option value="current">Este Mes</option>
+                  <option value="last">Mes Anterior</option>
+                </select>
+              </div>
+              <div class="chart-container">
+                <canvas id="monthly-chart"></canvas>
+              </div>
+            </div>
+            <div class="section-card dark-card">
+              <div class="section-header">
+                <h2>Resumen</h2>
+              </div>
+              <div class="report-summary">
+                <div class="summary-item">
+                  <span class="summary-label">Total Horas</span>
+                  <span class="summary-value" id="report-total-hours">0h</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Días Trabajados</span>
+                  <span class="summary-value" id="report-days-worked">0</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Media Diaria</span>
+                  <span class="summary-value" id="report-avg-daily">0h</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Horas Extra</span>
+                  <span class="summary-value accent" id="report-overtime">0h</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Pausas Totales</span>
+                  <span class="summary-value" id="report-total-pauses">0h</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Corrections Page -->
+        <section id="page-corrections" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Correcciones</h1>
+              <p class="page-subtitle">Solicitar corrección de fichaje</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="btn-new-correction">+ Nueva Solicitud</button>
+            </div>
+          </div>
+          <!-- New Correction Form -->
+          <div class="correction-form-container glass-card hidden" id="correction-form-container">
+            <h3>Nueva Solicitud de Corrección</h3>
+            <form id="correction-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="correction-type">Tipo de Evento</label>
+                  <select id="correction-type" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="clock_in">Entrada</option>
+                    <option value="clock_out">Salida</option>
+                    <option value="pause_start">Inicio Pausa</option>
+                    <option value="pause_end">Fin Pausa</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="correction-datetime">Fecha y Hora</label>
+                  <input type="datetime-local" id="correction-datetime" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="correction-reason">Motivo</label>
+                <textarea id="correction-reason" placeholder="Explica el motivo de la corrección..." required></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="btn-cancel-correction">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="btn-submit-correction">Enviar Solicitud</button>
+              </div>
+            </form>
+          </div>
+          <!-- Corrections List -->
+          <div class="corrections-list" id="corrections-list">
+            <div class="table-empty" id="corrections-empty">
+              <p>No hay solicitudes de corrección</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Admin Page -->
+        <section id="page-admin" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Administración</h1>
+              <p class="page-subtitle">Gestión de usuarios y auditoría</p>
+            </div>
+          </div>
+          <div class="admin-tabs">
+            <button class="admin-tab active" data-admin-tab="users" id="admin-tab-users">Usuarios</button>
+            <button class="admin-tab" data-admin-tab="pending" id="admin-tab-pending">Pendientes <span class="nav-badge hidden" id="pending-count">0</span></button>
+            <button class="admin-tab" data-admin-tab="audit" id="admin-tab-audit">Auditoría</button>
+          </div>
+          <!-- Users Tab -->
+          <div class="admin-panel active" id="admin-users">
+            <div class="glass-card">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Departamento</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <!-- Pending Corrections Tab -->
+          <div class="admin-panel" id="admin-pending">
+            <div id="admin-pending-list"></div>
+          </div>
+          <!-- Audit Tab -->
+          <div class="admin-panel" id="admin-audit">
+            <div class="glass-card">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Tabla</th><th>Detalles</th></tr>
+                </thead>
+                <tbody id="admin-audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Toast notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Modal -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+      <div class="modal glass-card" id="modal">
+        <div class="modal-header">
+          <h3 id="modal-title">Modal</h3>
+          <button class="btn-icon" id="modal-close">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-footer" id="modal-footer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/supabaseWrapper.js"></script>
+  <script type="module" src="js/store.js"></script>
+  <script type="module" src="js/router.js"></script>
+  <script type="module" src="js/ui.js"></script>
+  <script type="module" src="js/clock.js"></script>
+  <script type="module" src="js/history.js"></script>
+  <script type="module" src="js/reports.js"></script>
+  <script type="module" src="js/corrections.js"></script>
+  <script type="module" src="js/admin.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
